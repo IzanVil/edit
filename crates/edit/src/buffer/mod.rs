@@ -681,7 +681,8 @@ impl TextBuffer {
                 if self.word_wrap_column > 0 {
                     Default::default()
                 } else {
-                    self.goto_line_start(self.cursor, self.cursor.logical_pos.y)
+                    let start = self.goto_line_start(self.cursor, self.cursor.logical_pos.y);
+                    Cursor { visual_pos: start.logical_pos, ..start }
                 },
                 self.cursor.logical_pos,
             );
@@ -4235,6 +4236,20 @@ mod tests {
 
             buf.redo();
             assert_eq!(buffer_state(&buf), after);
+            assert_layout(&buf);
+        }
+    }
+
+    #[test]
+    fn test_cursor_after_disabling_word_wrap() {
+        for offset in [9, 10, 12] {
+            let mut buf = prep_buffer("aa bb cc\ndd\n");
+            buf.set_word_wrap(true);
+            buf.set_width(4);
+            buf.cursor_move_to_offset(offset);
+
+            buf.set_word_wrap(false);
+            buf.set_width(4);
             assert_layout(&buf);
         }
     }
